@@ -1,0 +1,6 @@
+# Arale
+
+> 个人技术与思考记录。写代码、折腾工具，也记录日常灵感。
+
+## Blog
+- [你好，世界：用 Astro + Runlog 搭起我的个人博客](https://kurimean.github.io/runlog-blog/blog/hello-world): 这是一篇用于检验排版、目录、代码块和深浅色模式的中文占位文章。删掉或替换它，就可以开始正式写作。
