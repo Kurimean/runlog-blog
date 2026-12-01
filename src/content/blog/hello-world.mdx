@@ -1,0 +1,40 @@
+---
+title: "你好，世界：用 Astro + Runlog 搭起我的个人博客"
+excerpt: "这是一篇用于检验排版、目录、代码块和深浅色模式的中文占位文章。删掉或替换它，就可以开始正式写作。"
+date: 2026-12-01
+category: engineering
+author: "Kurimean"
+readingTime: 2
+featured: true
+---
+
+欢迎来到你的新博客。这篇示例文章用来展示 **Runlog** 主题的中文排版效果，你随时可以在 `src/content/blog/` 目录下修改或删除它。
+
+## 为什么选择这套架构
+
+- **纯静态输出**：由 Astro 构建为静态 HTML，直接托管在 GitHub Pages，零服务器维护成本。
+- **Markdown / MDX 写作**：新建一个 `.mdx` 文件、推送到 GitHub，GitHub Actions 会自动重新构建并上线。
+- **极简高对比排版**：保留等宽字体与蓝图网格质感，同时支持右上角一键切换浅色 / 深色主题。
+
+## 如何发布你的第一篇文章
+
+在 `src/content/blog/` 目录下新建一个文件（例如 `my-first-post.mdx`），写上顶部元数据即可：
+
+```yaml
+---
+title: "文章标题"
+excerpt: "一句话摘要，会显示在首页与列表页。"
+date: 2026-12-01
+category: engineering # 可选：engineering / research / product / customers
+author: "Kurimean"
+readingTime: 3
+---
+```
+
+> 写完后执行 `git add . && git commit -m "new post" && git push`，大约 1 分钟后网站就会自动更新。
+
+## 接下来可以定制什么
+
+1. 在 `src/data/site-settings.json` 与 `src/data/site.ts` 修改站点名称、简介和导航链接。
+2. 在 `src/styles/global.css` 调整 `--cta` 等配色变量，一键换主题色。
+3. 将自己的域名 `arale.org` 绑定到 GitHub Pages，拥有专属独立站地址。

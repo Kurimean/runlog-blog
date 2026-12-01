@@ -1,0 +1,28 @@
+---
+import Base from '../layouts/Base.astro';
+import Section from '../components/Section.astro';
+import StatusLog from '../components/StatusLog.astro';
+import { withBase } from '../utils/url';
+---
+
+<Base title="页面不存在" description="你要访问的页面不存在或已被移动。">
+  <Section top={false} inner="px-6 pt-24 pb-[104px] max-md:px-5 max-md:pt-12 max-md:pb-14 overflow-hidden text-center" label="Not found">
+    <div class="grid-bg" style="--gx:50%;--gy:30%" aria-hidden="true"></div>
+    <div class="relative flex flex-col items-center">
+      <p class="label"><b>[404]</b> route not found</p>
+      <h1 class="mt-3 flex items-end gap-2.5 text-[clamp(120px,18vw,220px)] leading-[0.9] font-extrabold tracking-[-0.08em]">404<span class="mb-[0.08em] h-[0.1em] w-[0.44em] bg-cta" aria-hidden="true"></span></h1>
+      <p class="mt-6 text-[18px] max-md:text-[15px] text-steel">这个页面不存在，可能已被移动或删除。</p>
+      <div class="mt-11 w-full flex justify-center">
+        <StatusLog title="arale.org/runs/404" id="run_404" status="failed" tone="badge" steps={[
+          { kind: 'plan', text: `解析路径 "${Astro.url.pathname}"`, time: '0.02s', mark: '✓' },
+          { kind: 'tool', text: 'router.match()', time: '0.01s', mark: 'x', active: true },
+          { kind: 'eval', text: '试试去「博客」看看？', time: '0.03s', mark: '?' },
+        ]} />
+      </div>
+      <div class="mt-10 flex gap-4 max-md:flex-col max-md:w-full">
+        <a href={withBase('/')} class="btn btn-primary">返回首页 -&gt;</a>
+        <a href={withBase('/blog')} class="btn btn-ghost">浏览博客</a>
+      </div>
+    </div>
+  </Section>
+</Base>

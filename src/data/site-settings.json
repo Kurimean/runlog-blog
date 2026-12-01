@@ -1,0 +1,13 @@
+{
+  "name": "Arale",
+  "description": "个人技术与思考记录。写代码、折腾工具，也记录日常灵感。",
+  "install": "",
+  "announcement": {
+    "text": "",
+    "href": ""
+  },
+  "cta": {
+    "label": "阅读博客",
+    "href": "/blog"
+  }
+}

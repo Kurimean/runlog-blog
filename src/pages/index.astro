@@ -1,0 +1,73 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Section from '../components/Section.astro';
+import RunLog from '../components/RunLog.astro';
+import { site, categoryLabels } from '../data/site';
+import { withBase } from '../utils/url';
+
+const posts = (await getCollection('blog')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const fmt = (d: Date) => d.toLocaleDateString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'UTC' });
+---
+
+<Base>
+  <!-- [00] Hero -->
+  <Section top={false} inner="px-6 pt-16 pb-20 lg:pt-24 lg:pb-24 max-md:px-5 overflow-hidden" label="首页首屏">
+    <div class="grid-bg" style="--gx:74%;--gy:50%" aria-hidden="true"></div>
+    <svg class="absolute left-0 top-0 max-lg:hidden pointer-events-none" width="1280" height="600" viewBox="0 0 1280 600" fill="none" aria-hidden="true">
+      <circle cx="1150" cy="146" r="150" stroke="var(--stone)" />
+      <circle cx="1150" cy="146" r="96" stroke="var(--rule)" stroke-dasharray="3 4" />
+      <polyline points="700,122 820,90 960,112 1080,76" stroke="var(--ink)" stroke-dasharray="4 4" />
+      {[[700, 122], [820, 90, 1], [960, 112], [1080, 76]].map(([x, y, o]) => (
+        <rect x={x - 4} y={y - 4} width="8" height="8" fill={o ? 'var(--cta)' : 'var(--canvas)'} stroke="var(--ink)" />
+      ))}
+    </svg>
+
+    <div class="relative grid grid-cols-1 lg:grid-cols-[1fr_520px] gap-14 lg:gap-12 items-center">
+      <div>
+        <p class="label"><b>[00]</b> personal log</p>
+        <h1 class="mt-5 text-[clamp(36px,5vw,60px)] leading-[1.08] font-bold tracking-[-0.035em]">
+          写代码、记笔记，<br />留住值得复盘的想法。
+        </h1>
+        <p class="mt-6 max-w-[46ch] text-[16px] leading-[1.7] text-steel max-md:text-[15px]">
+          {site.description}
+        </p>
+        <div class="mt-9 flex flex-wrap items-center gap-4">
+          <a href={withBase('/blog')} class="btn btn-primary max-md:w-full">开始阅读 -&gt;</a>
+          <a href="https://github.com/Kurimean" target="_blank" rel="noopener" class="btn btn-ghost max-md:w-full">GitHub</a>
+        </div>
+      </div>
+
+      <RunLog />
+    </div>
+  </Section>
+
+  <!-- [01] Latest posts -->
+  <Section label="最新文章">
+    <div class="flex items-end justify-between gap-4">
+      <div>
+        <p class="label"><b>[01]</b> latest posts</p>
+        <h2 class="mt-3 text-[clamp(26px,3.2vw,38px)] leading-[1.12] font-bold tracking-[-0.03em]">最新文章</h2>
+      </div>
+      <a href={withBase('/blog')} class="text-[13px] text-steel hover:text-ink">查看全部 -&gt;</a>
+    </div>
+
+    {posts.length > 0 ? (
+      <ul class="mt-8 border-t border-rule">
+        {posts.slice(0, 6).map((p) => (
+          <li>
+            <a href={withBase(`/blog/${p.id}`)} class="group grid grid-cols-[120px_96px_1fr_auto_auto] max-md:grid-cols-[1fr_auto] gap-x-6 gap-y-1.5 items-center py-5 border-b border-rule">
+              <time class="text-[13px] text-smoke max-md:order-2 max-md:col-span-2" datetime={p.data.date.toISOString()}>{fmt(p.data.date)}</time>
+              <span class="text-[11px] uppercase tracking-[0.06em] text-steel max-md:hidden">{categoryLabels[p.data.category] ?? p.data.category}</span>
+              <span class="text-[16px] max-md:text-[15px] font-medium text-ink group-hover:underline underline-offset-4">{p.data.title}</span>
+              <span class="text-[12px] text-smoke max-md:hidden">约 {p.data.readingTime} 分钟</span>
+              <span class="text-stone font-bold group-hover:text-ink" aria-hidden="true">-&gt;</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p class="mt-8 py-10 border-t border-b border-rule text-[14px] text-smoke">还没有发布文章，在 <code>src/content/blog/</code> 下新建 <code>.mdx</code> 文件即可开始写作。</p>
+    )}
+  </Section>
+</Base>

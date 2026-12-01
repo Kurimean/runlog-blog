@@ -1,0 +1,119 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Section from '../../components/Section.astro';
+import MediaWindow from '../../components/MediaWindow.astro';
+import Cover from '../../components/Cover.astro';
+import { categoryLabels } from '../../data/site';
+import { withBase } from '../../utils/url';
+
+const posts = (await getCollection('blog')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const featured = posts.find((p) => p.data.featured) ?? posts[0];
+const rest = featured ? posts.filter((p) => p !== featured) : [];
+const grid = rest.slice(0, 3);
+const categories = ['all', ...new Set(posts.map((p) => p.data.category))];
+const fmt = (d: Date) => d.toLocaleDateString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'UTC' });
+const initials = (n: string) => n.slice(0, 2).toUpperCase();
+---
+
+<Base title="博客" description="技术笔记、工具折腾与个人思考记录。">
+  <Section top={false} inner="px-6 pt-20 pb-10 max-md:px-5 max-md:pt-10 max-md:pb-6 overflow-hidden" label="博客">
+    <div class="grid-bg" style="--gx:85%;--gy:30%" aria-hidden="true"></div>
+    <div class="relative flex flex-wrap items-end justify-between gap-8">
+      <div>
+        <p class="label"><b>[00]</b> blog</p>
+        <h1 class="mt-5 text-[clamp(36px,5vw,58px)] leading-[1.06] font-bold tracking-[-0.04em]">全部笔记</h1>
+        <p class="mt-4 max-w-[48ch] text-[16px] leading-[1.65] text-steel max-md:text-[14px]">记录开发实践、AI 工具工作流与日常思考。</p>
+      </div>
+      <label class="flex items-center gap-2.5 w-[340px] max-md:w-full border border-ink bg-canvas px-3.5 py-3 text-[13px]">
+        <span class="font-bold text-ink" aria-hidden="true">/</span>
+        <input type="search" placeholder="搜索文章标题..." class="flex-1 bg-transparent text-ink placeholder:text-smoke outline-none" data-post-search aria-label="搜索文章" />
+      </label>
+    </div>
+    <div class="relative mt-8 flex gap-2 overflow-x-auto max-md:-mx-5 max-md:px-5" role="group" aria-label="按分类筛选">
+      {categories.map((c, i) => (
+        <button type="button" data-cat={c} aria-pressed={i === 0 ? 'true' : 'false'} class="pill shrink-0 border border-rule !px-3.5 !py-1.5 text-steel">
+          {categoryLabels[c] ?? c}
+        </button>
+      ))}
+    </div>
+  </Section>
+
+  {featured && (
+    <Section top={false} inner="px-6 pt-6 pb-16 max-md:px-5 max-md:pb-8" label="精选文章">
+      <a href={withBase(`/blog/${featured.id}`)} class="group grid lg:grid-cols-[640px_1fr] gap-12 max-lg:gap-5 items-center" data-post={featured.data.category} data-title={featured.data.title.toLowerCase()}>
+        <MediaWindow title="fig. 01 / featured">
+          {featured.data.cover ? <img src={withBase(featured.data.cover)} alt="" class="aspect-[16/9] w-full object-cover" /> : <Cover kind={0} label="fig. 01" />}
+        </MediaWindow>
+        <div>
+          <p class="flex items-center gap-2.5">
+            <span class="pill bg-ink text-canvas tracking-[0.04em] !text-[11px]">{categoryLabels[featured.data.category] ?? featured.data.category}</span>
+            <span class="text-[12px] font-bold text-cta">置顶</span>
+          </p>
+          <h2 class="mt-4 text-[32px] max-md:text-[22px] leading-[1.2] font-bold tracking-[-0.03em] group-hover:underline underline-offset-[6px] decoration-2">{featured.data.title}</h2>
+          <p class="mt-4 text-[15px] leading-[1.65] text-steel max-w-[48ch] max-md:hidden">{featured.data.excerpt}</p>
+          <p class="mt-5 flex items-center gap-3">
+            <span class="flex size-9 items-center justify-center rounded-full bg-ink text-canvas text-[11px] font-bold" aria-hidden="true">{initials(featured.data.author)}</span>
+            <span class="text-[13px]">
+              <span class="block font-bold text-ink">{featured.data.author}</span>
+              <span class="text-smoke">{fmt(featured.data.date)} · 约 {featured.data.readingTime} 分钟阅读</span>
+            </span>
+          </p>
+        </div>
+      </a>
+    </Section>
+  )}
+
+  {grid.length > 0 && (
+    <Section top={false} inner="px-6 pb-20 max-md:px-5 max-md:pb-10" label="近期文章">
+      <ul class="grid lg:grid-cols-3 border border-rule max-lg:border-x-0 max-lg:border-t-0">
+        {grid.map((p, i) => (
+          <li class:list={['max-lg:border-t max-lg:border-rule', i > 0 && 'lg:border-l lg:border-rule']} data-post={p.data.category} data-title={p.data.title.toLowerCase()}>
+            <a href={withBase(`/blog/${p.id}`)} class="group flex lg:flex-col gap-4 p-5 max-lg:px-0 max-lg:py-4">
+              <span class="max-lg:w-[110px] max-lg:shrink-0">{p.data.cover ? <img src={withBase(p.data.cover)} alt="" class="aspect-[16/9] w-full object-cover" /> : <Cover kind={i + 1} label={`fig. 0${i + 2}`} />}</span>
+              <span>
+                <span class="pill border border-rule text-steel !text-[10px]">{categoryLabels[p.data.category] ?? p.data.category}</span>
+                <span class="block mt-3 text-[18px] max-lg:text-[14px] font-bold tracking-[-0.015em] leading-[1.3] text-ink group-hover:underline underline-offset-4">{p.data.title}</span>
+                <span class="block mt-2 text-[12px] text-smoke">{fmt(p.data.date)} · {p.data.readingTime} 分钟</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </Section>
+  )}
+
+  <Section label="文章归档">
+    <div class="flex items-end"><p class="label"><b>[01]</b> all posts</p><span class="ml-auto text-[12px] text-smoke">共 {posts.length} 篇</span></div>
+    <ul class="mt-6 border-t border-rule">
+      {posts.map((p) => (
+        <li data-post={p.data.category} data-title={p.data.title.toLowerCase()}>
+          <a href={withBase(`/blog/${p.id}`)} class="group grid grid-cols-[120px_96px_1fr_auto_auto] max-md:grid-cols-[1fr_auto] gap-x-6 gap-y-1 items-center py-[18px] border-b border-rule">
+            <time class="text-[13px] text-smoke max-md:order-2 max-md:col-span-2" datetime={p.data.date.toISOString()}>{fmt(p.data.date)}</time>
+            <span class="text-[11px] text-steel max-md:hidden">{categoryLabels[p.data.category] ?? p.data.category}</span>
+            <span class="text-[16px] max-md:text-[15px] text-ink group-hover:underline underline-offset-4">{p.data.title}</span>
+            <span class="text-[12px] text-smoke max-md:hidden">约 {p.data.readingTime} 分钟</span>
+            <span class="text-stone font-bold group-hover:text-ink" aria-hidden="true">-&gt;</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </Section>
+</Base>
+
+<style>
+  [data-cat][aria-pressed='true'] { background: var(--ink); color: var(--canvas); border-color: var(--ink); font-weight: 700; }
+</style>
+
+<script>
+  let cat = 'all', q = '';
+  const apply = () => document.querySelectorAll<HTMLElement>('[data-post]').forEach((el) => {
+    el.hidden = (cat !== 'all' && el.dataset.post !== cat) || (!!q && !el.dataset.title!.includes(q));
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-cat]').forEach((b) => b.addEventListener('click', () => {
+    cat = b.dataset.cat!;
+    document.querySelectorAll('[data-cat]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    apply();
+  }));
+  document.querySelector<HTMLInputElement>('[data-post-search]')?.addEventListener('input', (e) => { q = (e.target as HTMLInputElement).value.trim().toLowerCase(); apply(); });
+</script>
